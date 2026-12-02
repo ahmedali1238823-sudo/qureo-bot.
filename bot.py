@@ -1,6 +1,7 @@
 import os
 import telebot
 from qureo_solver import QureoSolver
+from culture_solver import FinancialCultureSolver
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 if not BOT_TOKEN:
@@ -28,9 +29,17 @@ def handle_message(message):
         return
 
     student_code, password = parts[0], parts[1]
+
+    # 1) تشغيل مهمة الجلسة / Qureo الأساسية
     solver = QureoSolver(student_code, password)
     result = solver.solve_task()
-    bot.reply_to(message, result.get("message", "تم المعالجة"))
+    bot.reply_to(message, result.get("message", "تمت المعالجة"))
+
+    # 2) تشغيل وحدة فصول الثقافة المالية تلقائياً
+    bot.send_message(message.chat.id, "⏳ جاري بدء تشغيل فصول الثقافة المالية...")
+    culture_solver = FinancialCultureSolver(student_code, password)
+    culture_report = culture_solver.run_all_chapters()
+    bot.send_message(message.chat.id, culture_report)
 
 
 if __name__ == "__main__":
